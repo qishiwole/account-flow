@@ -77,7 +77,29 @@ nav svg{display:none}nav a{padding:6px}h2{font-size:22px}
 .paths:before{display:block;left:-5%;top:-18px;width:52%}
 .canvas{padding:18px 4%}footer{gap:6px}h3{font-size:16px}
 }
+.unified{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.unified article{background:white;border:1px solid #d6e1e9;border-radius:12px;padding:16px;font-size:14px}
+.unified h3{margin-bottom:10px;color:#165c67}
+.wide{grid-column:1/-1}
+.match{text-align:center;background:#eef4ff;color:#24549e;padding:12px;border-radius:10px}
+.pair,.cases{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair div{padding:9px;background:#edf8f6;color:#09675e;border-radius:8px;text-align:center}
+.unified .down{text-align:center;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 6px}
+.filters button{padding:5px 9px}
+.filters [aria-pressed=true]{background:#24549e;color:white;border-color:#24549e}
+.accounts p{border-bottom:1px solid #e6edf2;padding:6px 0}
+.accounts,.cases{margin-bottom:10px}
+.cases b{display:block;color:#24549e}
+.cases p{border-left:3px solid #d3e4f7;padding-left:10px}
+@media screen and (max-width:850px){.unified,.cases{grid-template-columns:1fr}.unified article{padding:12px}}
 @media print{
+ section[data-id=unified] .canvas{padding:8px}
+ section[data-id=unified] .intro{margin:0 0 8px}
+ .unified .match,.unified .pair div{padding:4px}
+ .unified .cases{gap:5px;margin:0}
+ .unified{gap:8px}.unified article{padding:9px;font-size:12px}.unified h3{margin-bottom:4px;font-size:15px}
+ .unified .down{line-height:21px}.accounts p[hidden]{display:block}.filters{display:none}
 @page{size:A4 landscape;margin:12mm}
 body{background:white;print-color-adjust:exact}header,nav,footer{display:none}
 main{display:block;margin:0;width:100%}section{display:block;break-before:page}section:first-child{break-before:auto}
@@ -121,12 +143,13 @@ const pages=[
  ['single','单交易账号',success,'不展示虚拟 Master 会员 ID。','期货、股票各最多登录 1 个账号，不支持在同类型的多个账号间切换。'],
  ['master','Master 账号',success,question('是否有下属交易账号？'),yes('有')+'显示下属交易账号。',yes('无')+'显示“无下属交易账号”。'],
  ['agent','代理人账号',success,'代理人账号已登录。']
- ],links:['open','password','logout','cancel']},
+ ],links:['unified','open','password','logout','cancel']},
+ {id:'unified',title:'统一绑定',intro:'用手机号或邮箱登录 Master，一次登录即可交易名下关联的期货和股票账号。',links:['login','open','bind','check']},
  {id:'open',group:'开户与注册',title:'交易账号开户',intro:'无论是否已登录，开户时都必须填写手机号和邮箱。',
  start:'申请开户',state:'填写手机号和邮箱（两项必填）',choice:'开户前的登录状态',label:'开户后的操作',branches:[
  ['login','未登录','','交易账号开户成功后，前往登录页面。'],
  ['master','已登录','','新开交易账号 → 开户成功。',question('新账号属于当前登录的 Master 吗？'),'若属于，需重新登录该 Master，才能更新下属交易账号列表。']
- ],links:['login','bind']},
+ ],links:['login','unified','bind']},
  {id:'register',title:'注册 Master',intro:'手机号和邮箱都可以注册 Master。注册成功不等于已开通交易账号。',
  start:'注册新 Master',state:'未登录',choice:'注册方式',label:'注册结果',branches:[
  ['phone','手机号',yes('注册成功'),'新 Master 暂无交易账号 → 前往登录页面。'],
@@ -148,15 +171,44 @@ const pages=[
  ['master','Master 账号','',question('是否有下属交易账号？'),yes('无')+'注销成功。',no('有')+'不支持注销 Master。'],
  ['agent','代理人及其下属交易账号','','不支持用户自行注销。']
  ],links:['login','logout']},
- {id:'bind',group:'补充规则',draft:true,title:'邮箱绑定',intro:'适用于同一个新开交易账号同时匹配到手机号 Master 和邮箱 Master 的场景。',
+ {id:'bind',group:'补充规则',draft:true,title:'邮箱绑定',intro:'原暂定方案：主动绑定后注销邮箱 Master。此方案与「统一绑定」的双 Master 并存规则不同。',
  steps:[['分别注册两个 Master','先注册手机号 Master，再注册邮箱 Master。'],['新开交易账号','系统按开户手机号和邮箱分别匹配两个 Master，交易账号同时归属于两者。'],['在手机号 Master 中发起邮箱绑定','将邮箱绑定到手机号 Master。'],['保留手机号 Master，注销邮箱 Master','交易账号保留在手机号 Master 下。'],['绑定完成','手机号和邮箱都能登录，均使用手机号 Master 的密码。登录主体均为手机号 Master。']],links:['check','login']},
- {id:'check',draft:true,title:'注册校验',intro:'已有 Master 和下属交易账号时，使用另一种联系方式注册前，先检查交易账号是否重复归属。',
+ {id:'check',draft:true,title:'注册校验',intro:'原暂定方案：已有下属交易账号时，检查重复归属。此限制不适用于「统一绑定」中的双 Master 共享账号示例。',
  start:'注册新 Master',state:'已有下属交易账号',choice:'已有 Master 类型',label:'关联查询与校验',branches:[
  ['phone','已有手机号 Master','','用邮箱注册 → 查询该邮箱关联的交易账号。',question('其中是否有账号已属于手机号 Master？'),no('有')+'不允许注册邮箱 Master。',yes('没有')+'允许继续注册邮箱 Master。'],
  ['mail','已有邮箱 Master','','用手机号注册 → 查询该手机号关联的交易账号。',question('其中是否有账号已属于邮箱 Master？'),no('有')+'不允许注册手机号 Master。',yes('没有')+'允许继续注册手机号 Master。']
  ],links:['register','bind']}
 ]
+icons.unified=icons.bind
+function unifiedFlow(){
+ return `<div class="unified">
+ <div class="wide match"><strong>① 核对姓名和证件号 → ② 比对手机号或邮箱 → ③ 确定 Master 归属</strong><br>
+ 先确认是同一人，再核对对应的联系方式。三项完全一致才合并，任一不同不合并。</div>
+ <article><h3>01　客户与账号的绑定关系</h3>
+ <div class="match">个人客户 · 最多两个 Master<br>手机号、邮箱各一个，不重复创建。法人账户不开通 Master。</div>
+ <div class="down">↓ 分别绑定 ↓</div>
+ <div class="pair"><div>手机号 Master<br>138****1111</div><div>邮箱 Master<br>zs@example.com</div></div>
+ <div class="down">↓ 两个入口对应同一组业务账号 ↓</div>
+ <div class="match">期货 88800123、88800456<br>股票 90012345</div>
+ <p>Master 只负责登录。资金、持仓、风控和结算仍归各业务账号。</p></article>
+ <article><h3>02　登录与账号筛选</h3>
+ <p>手机号或邮箱 + 密码 → 双重验证（2FA）→ 登录成功。默认不选合约类型，显示全部账号。</p>
+ <div class="filters" role="group" aria-label="按合约类型筛选示例账号">
+ ${['全部','期货','股票'].map(type=>`<button data-type="${type}" aria-pressed="${type==='全部'}">${type==='全部'?type:type+'合约'}</button>`).join('')}</div>
+ <div class="accounts" aria-live="polite">${[['期货','88800123'],['期货','88800456'],['股票','90012345']].map(([type,id])=>`<p data-kind="${type}">${yes(type)}${id}</p>`).join('')}</div>
+ <p>选择期货或股票合约，仅显示对应类型的账号，无需重新登录。列表只列账号，交易所和合约在行情页展示。</p></article>
+ <article class="wide"><h3>03　特殊情况</h3><div class="cases">
+ <p><b>两个 Master 并存</b>同一人通过手机号或邮箱登录，看到的账号集合必须一致。</p>
+ <p><b>更换手机号</b>停用旧 Master，按三项信息重新归集账号，换号期间需人工核验。</p>
+ <p><b>手机号相同，证件号不同</b>拒绝绑定，避免共用号码导致他人账户信息泄露。</p>
+ <p><b>姓名和证件号相同，手机号不同</b>不合并，分别归属不同 Master。换号后新旧并存时由运营处理。</p>
+ <p><b>账号未登记邮箱</b>仅归属手机号 Master，不影响手机号登录和一键进入。</p>
+ <p><b>存量数据迁移</b>按三项信息回溯原期货 Master，补绑股票账号并输出差异清单。</p>
+ </div></article>
+ <div class="wide match"><strong>资金不足时：</strong>本账号换汇 → 本系统其他账号调拨 → 跨系统调拨 → 仍不足则拒绝下单。<br>前三步按客户或账号分别授权，未开通的步骤直接跳过。</div></div>`
+}
 function diagram(p){
+ if(p.id==='unified')return unifiedFlow()
  if(p.steps)return `<div class="chain">${p.steps.map(([title,detail])=>`<div class="branch"><strong>${title}</strong>${detail?`<p>${detail}</p>`:''}</div>`).join('<div class="down">↓</div>')}</div>`
  const cards=p.branches.map(([id,title,status,...lines])=>`<div class="branch"><i></i><h3>${icon(id)}${title}${status}</h3>${lines.map(s=>`<p>${s}</p>`).join('')}</div>`).join('')
  return `<div class="map">
@@ -169,7 +221,7 @@ const nav=document.querySelector('nav')
 for(const p of pages){
  const draft=p.draft?'<small>暂定</small>':''
  nav.insertAdjacentHTML('beforeend',`${p.group?`<p>${p.group}</p>`:''}<a href="#${p.id}">${icon(p.id)}${p.title}${draft}</a>`)
- const legend=p.steps?'':`<div class="legend"><i></i>入口<i class="d"></i>判断<i class="y"></i>结果${JSON.stringify(p.branches).includes('tag no')?'<i class="n"></i>限制':''}</div>`
+ const legend=!p.branches?'':`<div class="legend"><i></i>入口<i class="d"></i>判断<i class="y"></i>结果${JSON.stringify(p.branches).includes('tag no')?'<i class="n"></i>限制':''}</div>`
  const links=p.links.map(id=>`<a href="#${id}">${pages.find(item=>item.id===id).title} →</a>`).join('')
  nav.parentElement.insertAdjacentHTML('beforeend',`<section data-id="${p.id}"><div class="row"><h2 tabindex="-1">${p.title}${draft}</h2>${legend}</div>
  <p class="intro">${p.intro}</p><div class="canvas">${diagram(p)}</div>
@@ -184,6 +236,13 @@ function show(){
  for(const section of document.querySelectorAll('section'))section.classList.toggle('active',section.dataset.id===id)
  window.scrollTo(0,0)
 }
+const filters=document.querySelectorAll('.filters button')
+for(const button of filters)button.addEventListener('click',()=>{
+ for(const option of filters)option.setAttribute('aria-pressed',String(option===button))
+ for(const row of document.querySelectorAll('.accounts p')){
+   row.hidden=button.dataset.type!=='全部' && row.dataset.kind!==button.dataset.type
+ }
+})
 window.addEventListener('hashchange',show)
 show()
 </script>
