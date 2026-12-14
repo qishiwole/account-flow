@@ -144,12 +144,11 @@ const pages=[
  ['master','Master 账号',success,question('是否有下属交易账号？'),yes('有')+'显示下属交易账号。',yes('无')+'显示“无下属交易账号”。'],
  ['agent','代理人账号',success,'代理人账号已登录。']
  ],links:['unified','open','password','logout','cancel']},
- {id:'unified',title:'统一绑定',intro:'用手机号或邮箱登录 Master，一次登录即可交易名下关联的期货和股票账号。',links:['login','open','bind','check']},
- {id:'open',group:'开户与注册',title:'交易账号开户',intro:'无论是否已登录，开户时都必须填写手机号和邮箱。',
- start:'申请开户',state:'填写手机号和邮箱（两项必填）',choice:'开户前的登录状态',label:'开户后的操作',branches:[
- ['login','未登录','','交易账号开户成功后，前往登录页面。'],
- ['master','已登录','','新开交易账号 → 开户成功。',question('新账号属于当前登录的 Master 吗？'),'若属于，需重新登录该 Master，才能更新下属交易账号列表。']
- ],links:['login','unified','bind']},
+ {id:'open',group:'开户与注册',title:'交易账号开户',intro:'开户时必须填写手机号和邮箱。常规流程先登录 Master；从官网或其他入口开户且未注册过 Master 的用户，按存量用户处理。',
+ start:'申请开户',choice:'开户入口与注册情况',label:'开户步骤与结果',branches:[
+ ['login','常规开户','','① 跳转至 Master 注册／登录页。已有账号直接登录，未注册则先注册再登录。','② 登录成功后，自动跳转到开户页面。填写手机号和邮箱，提交开户申请。','③ 开户成功后，若新账号属于当前 Master，需重新登录该 Master 才能更新下属交易账号列表。'],
+ ['open','官网或其他入口 · 未注册过 Master',yes('存量用户'),'① 在开户页面填写手机号和邮箱，提交开户申请。','② 系统使用开户手机号自动注册一个手机号 Master，无需用户自行注册。','③ 开户成功后，系统向开户时填写的邮箱发送通知，告知用户 Master 账号和初始密码。']
+ ],links:['register','login','unified','bind']},
  {id:'register',title:'注册 Master',intro:'手机号和邮箱都可以注册 Master。注册成功不等于已开通交易账号。',
  start:'注册新 Master',state:'未登录',choice:'注册方式',label:'注册结果',branches:[
  ['phone','手机号',yes('注册成功'),'新 Master 暂无交易账号 → 前往登录页面。'],
@@ -171,7 +170,8 @@ const pages=[
  ['master','Master 账号','',question('是否有下属交易账号？'),yes('无')+'注销成功。',no('有')+'不支持注销 Master。'],
  ['agent','代理人及其下属交易账号','','不支持用户自行注销。']
  ],links:['login','logout']},
- {id:'bind',group:'补充规则',draft:true,title:'邮箱绑定',intro:'原暂定方案：主动绑定后注销邮箱 Master。此方案与「统一绑定」的双 Master 并存规则不同。',
+ {id:'unified',group:'补充规则',title:'统一绑定',intro:'用手机号或邮箱登录 Master，一次登录即可交易名下关联的期货和股票账号。',links:['login','open','bind','check']},
+ {id:'bind',draft:true,title:'邮箱绑定',intro:'原暂定方案：主动绑定后注销邮箱 Master。此方案与「统一绑定」的双 Master 并存规则不同。',
  steps:[['分别注册两个 Master','先注册手机号 Master，再注册邮箱 Master。'],['新开交易账号','系统按开户手机号和邮箱分别匹配两个 Master，交易账号同时归属于两者。'],['在手机号 Master 中发起邮箱绑定','将邮箱绑定到手机号 Master。'],['保留手机号 Master，注销邮箱 Master','交易账号保留在手机号 Master 下。'],['绑定完成','手机号和邮箱都能登录，均使用手机号 Master 的密码。登录主体均为手机号 Master。']],links:['check','login']},
  {id:'check',draft:true,title:'注册校验',intro:'原暂定方案：已有下属交易账号时，检查重复归属。此限制不适用于「统一绑定」中的双 Master 共享账号示例。',
  start:'注册新 Master',state:'已有下属交易账号',choice:'已有 Master 类型',label:'关联查询与校验',branches:[
